@@ -280,3 +280,146 @@ timeline-canvas:not(:defined) {
 		flex: 3.77 1 0% !important;
 	}
 }
+
+/* Email: on hover a solid bar grows right from the envelope (180px = its left edge in the row: 5 icons of 20px + 5 gaps of 16px) to the column edge, wider only if the address needs it, ending in an arrow that points at the videos.
+   The bar is part of the link, so the hover holds anywhere on it (clip-path keeps it unclickable while hidden). */
+.mail-reveal {
+	position: absolute;
+	left: 180px;
+	top: 50%;
+	width: calc(100% - 180px + 46px);
+	min-width: max-content;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 6px 0;
+	transform: translateY(-50%);
+	clip-path: inset(0 100% 0 0);
+	transition: clip-path 0.3s cubic-bezier(0.7, 0, 0.84, 0);
+	z-index: 20;
+	color: #fff;
+}
+
+.mail-bar {
+	display: flex;
+	align-items: center;
+	flex: 1;
+	height: 28px;
+	padding: 0 10px;
+	background: #fff;
+	color: #02040a;
+	font-size: 0.8125rem;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.mail-arrow {
+	width: 40px;
+	height: 12px;
+	transform: translateX(-10px);
+	opacity: 0;
+	transition: transform 0.2s ease, opacity 0.15s ease;
+}
+
+.mail-link:hover .mail-reveal,
+.mail-link:focus-visible .mail-reveal {
+	clip-path: inset(0 0 0 0);
+	transition: clip-path 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.mail-link:hover .mail-arrow,
+.mail-link:focus-visible .mail-arrow {
+	transform: translateX(0);
+	opacity: 1;
+	transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.2s, opacity 0.2s ease 0.2s;
+}
+
+/* Below lg (Tailwind's 1024px) the column is too narrow to point anywhere: no arrow, the bar just fits the address */
+@media (max-width: 1023.98px) {
+	.mail-reveal {
+		width: max-content;
+	}
+
+	.mail-arrow {
+		display: none;
+	}
+}
+
+/* While the email is hovered, a thin bracket lights up the video wall's bottom-left corner: a light runs down the
+   left edge and out along the bottom; the far ends fade out */
+.portfolio-grid {
+	position: relative;
+}
+
+.portfolio-grid::before,
+.portfolio-grid::after {
+	content: "";
+	position: absolute;
+	left: -12px;
+	bottom: -12px;
+	pointer-events: none;
+	opacity: 0;
+	transition: opacity 0.3s ease;
+	background-repeat: no-repeat;
+}
+
+.portfolio-grid::before {
+	width: 1px;
+	height: 140px;
+	background-image: linear-gradient(to bottom, transparent, #fff, transparent), linear-gradient(rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0.25));
+	background-size: 100% 70px, 100% 100%;
+	background-position: 0 -70px, 0 0;
+	-webkit-mask-image: linear-gradient(to bottom, transparent, #000 60%);
+	mask-image: linear-gradient(to bottom, transparent, #000 60%);
+}
+
+.portfolio-grid::after {
+	width: 200px;
+	height: 1px;
+	background-image: linear-gradient(to right, transparent, #fff, transparent), linear-gradient(rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0.25));
+	background-size: 70px 100%, 100% 100%;
+	background-position: -70px 0, 0 0;
+	-webkit-mask-image: linear-gradient(to right, #000 40%, transparent);
+	mask-image: linear-gradient(to right, #000 40%, transparent);
+}
+
+body:has(.mail-link:hover) .portfolio-grid::before,
+body:has(.mail-link:focus-visible) .portfolio-grid::before {
+	opacity: 1;
+	animation: mail-bracket-v 1.2s linear infinite;
+}
+
+body:has(.mail-link:hover) .portfolio-grid::after,
+body:has(.mail-link:focus-visible) .portfolio-grid::after {
+	opacity: 1;
+	animation: mail-bracket-h 1.2s linear 0.83s infinite backwards;
+}
+
+@keyframes mail-bracket-v {
+	from { background-position: 0 -70px, 0 0; }
+	to { background-position: 0 140px, 0 0; }
+}
+
+@keyframes mail-bracket-h {
+	from { background-position: -70px 0, 0 0; }
+	to { background-position: 200px 0, 0 0; }
+}
+
+/* Touch screens have no hover: a tap just opens the email */
+@media (hover: none) {
+	.mail-reveal {
+		display: none;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.mail-reveal,
+	.mail-arrow {
+		transition: none !important;
+	}
+
+	.portfolio-grid::before,
+	.portfolio-grid::after {
+		animation: none !important;
+	}
+}
