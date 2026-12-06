@@ -281,8 +281,7 @@ timeline-canvas:not(:defined) {
 	}
 }
 
-/* Email: on hover a solid bar grows right from the envelope (180px = its left edge in the row: 5 icons of 20px + 5 gaps of 16px) to the column edge, wider only if the address needs it, ending in an arrow that points at the videos.
-   The bar is part of the link, so the hover holds anywhere on it (clip-path keeps it unclickable while hidden). */
+/* email hover bar, 180px = 5 icons + 5 gaps */
 .mail-reveal {
 	position: absolute;
 	left: 180px;
@@ -294,8 +293,7 @@ timeline-canvas:not(:defined) {
 	gap: 6px;
 	padding: 6px 0;
 	transform: translateY(-50%);
-	clip-path: inset(0 100% 0 0);
-	transition: clip-path 0.3s cubic-bezier(0.7, 0, 0.84, 0);
+	pointer-events: none;
 	z-index: 20;
 	color: #fff;
 }
@@ -323,8 +321,7 @@ timeline-canvas:not(:defined) {
 
 .mail-link:hover .mail-reveal,
 .mail-link:focus-visible .mail-reveal {
-	clip-path: inset(0 0 0 0);
-	transition: clip-path 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+	pointer-events: auto;
 }
 
 .mail-link:hover .mail-arrow,
@@ -334,7 +331,7 @@ timeline-canvas:not(:defined) {
 	transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.2s, opacity 0.2s ease 0.2s;
 }
 
-/* Below lg (Tailwind's 1024px) the column is too narrow to point anywhere: no arrow, the bar just fits the address */
+/* no arrow below lg */
 @media (max-width: 1023.98px) {
 	.mail-reveal {
 		width: max-content;
@@ -345,8 +342,7 @@ timeline-canvas:not(:defined) {
 	}
 }
 
-/* While the email is hovered, a thin bracket lights up the video wall's bottom-left corner: a light runs down the
-   left edge and out along the bottom; the far ends fade out */
+/* email hover, light runs around the bottom left corner of the videos */
 .portfolio-grid {
 	position: relative;
 }
@@ -405,15 +401,52 @@ body:has(.mail-link:focus-visible) .portfolio-grid::after {
 	to { background-position: 200px 0, 0 0; }
 }
 
-/* Touch screens have no hover: a tap just opens the email */
-@media (hover: none) {
-	.mail-reveal {
+/* hover bars, shadows lead on the way in and trail on the way out */
+.wipe {
+	clip-path: inset(0 100% 0 0);
+	transition: clip-path 0.3s cubic-bezier(0.7, 0, 0.84, 0);
+}
+
+.wipe-shadow1 {
+	transition-delay: 60ms;
+}
+
+.wipe-shadow2 {
+	transition-delay: 120ms;
+}
+
+.mail-link:hover .wipe,
+.mail-link:focus-visible .wipe,
+.plugins-link:hover .wipe,
+.plugins-link:focus-visible .wipe {
+	clip-path: inset(0 0 0 0);
+	transition: clip-path 0.5s cubic-bezier(0.16, 1, 0.3, 1) 120ms;
+}
+
+.mail-link:hover .wipe-shadow1,
+.mail-link:focus-visible .wipe-shadow1,
+.plugins-link:hover .wipe-shadow1,
+.plugins-link:focus-visible .wipe-shadow1 {
+	transition-delay: 60ms;
+}
+
+.mail-link:hover .wipe-shadow2,
+.mail-link:focus-visible .wipe-shadow2,
+.plugins-link:hover .wipe-shadow2,
+.plugins-link:focus-visible .wipe-shadow2 {
+	transition-delay: 0ms;
+}
+
+/* no hover on touch or small screens */
+@media (hover: none), (max-width: 767.98px) {
+	.mail-reveal,
+	.plugins-link .wipe {
 		display: none;
 	}
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.mail-reveal,
+	.wipe,
 	.mail-arrow {
 		transition: none !important;
 	}

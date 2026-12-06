@@ -285,6 +285,23 @@ timeline.anim(websiteCover).at(1).show();
 timeline.anim(websiteCover).at(1750 + 1250/2).hide();
 timeline.hide(1750 + 1250/2);
 
+// PLUGINS LINK ---------------------------------------------
+const pluginLayers = [
+	['.plugins-shadow2', 200],
+	['.plugins-shadow1', 100],
+	['.plugins-link', 0],
+];
+
+pluginLayers.forEach(([selector, offset]) => {
+	const el = document.querySelector(selector);
+	timeline.anim(el).at(1).hide();
+	timeline.anim(el).at(2400 + offset).place({x: 120, y: 0}).show()
+		.then().for(500).type('translateX').spline(customEase).to(0);
+});
+
+timeline.anim(document.querySelector('.plugins-shadow1')).at(3100).hide();
+timeline.anim(document.querySelector('.plugins-shadow2')).at(3100).hide();
+
 const skipIntro = sessionStorage.getItem('comingFromProjects') === 'true';
 sessionStorage.removeItem('comingFromProjects');
 if (skipIntro) {
