@@ -52,6 +52,8 @@ export const mapping = {
 	scaleX: 'scaleX',
 	scaleY: 'scaleY',
 	rotate: 'rotation',
+	clipLeft: 'clipLeft',
+	clipRight: 'clipRight',
 };
 
 export class Animation {
@@ -89,6 +91,9 @@ export function getState(element) {
 			scaleX: 1,
 			scaleY: 1,
 			rotation: 0,
+			clipLeft: 0,
+			clipRight: 0,
+			hasClip: false,
 		});
 	}
 
@@ -121,6 +126,12 @@ export function applyState(element, state) {
 
 	if (state.color) {
 		element.style.backgroundColor = `rgba(${state.color.r}, ${state.color.g}, ${state.color.b}, ${state.color.a})`;
+	}
+
+	if (state.hasClip) {
+		element.style.clipPath = `inset(0 ${state.clipRight}% 0 ${state.clipLeft}%)`;
+	} else if (element.style.clipPath) {
+		element.style.clipPath = '';
 	}
 }
 
@@ -236,6 +247,14 @@ export function setState(state, type, value) {
 			break;
 		case 'rotate':
 			state.rotation = value;
+			break;
+		case 'clipLeft':
+			state.clipLeft = value;
+			state.hasClip = true;
+			break;
+		case 'clipRight':
+			state.clipRight = value;
+			state.hasClip = true;
 			break;
 		case 'path':
 			state.x = value.x;

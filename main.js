@@ -286,21 +286,27 @@ timeline.anim(websiteCover).at(1750 + 1250/2).hide();
 timeline.hide(1750 + 1250/2);
 
 // PLUGINS LINK ---------------------------------------------
-const pluginLayers = [
-	['.plugins-shadow2', 200],
-	['.plugins-shadow1', 100],
-	['.plugins-link', 0],
+const pluginsHoverEase = [{ x: 0.16, y: 1 }, { x: 0.3, y: 1 }];
+
+const pluginsLink = document.querySelector('.plugins-link');
+timeline.anim(pluginsLink).at(1).hide();
+timeline.anim(pluginsLink).at(2800).place({x: -180, y: 0}).show()
+	.then().for(600).type('translateX').spline(pluginsHoverEase).to(0);
+
+const pluginIntroRects = [
+	['.plugins-intro-white', 0],
+	['.plugins-intro-shadow1', 70],
+	['.plugins-intro-shadow2', 140],
 ];
 
-pluginLayers.forEach(([selector, offset]) => {
+pluginIntroRects.forEach(([selector, offset]) => {
 	const el = document.querySelector(selector);
 	timeline.anim(el).at(1).hide();
-	timeline.anim(el).at(2400 + offset).place({x: 120, y: 0}).show()
-		.then().for(500).type('translateX').spline(customEase).to(0);
+	timeline.anim(el).at(2800).type('clipRight').set(100).type('clipLeft').set(0).show()
+		.then().for(120).type('clipRight').spline(pluginsHoverEase).to(0);
+	timeline.anim(el).at(2910 + offset).for(600).type('clipLeft').spline(pluginsHoverEase).to(100)
+		.then().hide();
 });
-
-timeline.anim(document.querySelector('.plugins-shadow1')).at(3100).hide();
-timeline.anim(document.querySelector('.plugins-shadow2')).at(3100).hide();
 
 const skipIntro = sessionStorage.getItem('comingFromProjects') === 'true';
 sessionStorage.removeItem('comingFromProjects');
